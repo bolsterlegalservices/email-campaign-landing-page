@@ -1,0 +1,275 @@
+/* =========================================================
+   Bolster AI: motion layer
+   - Only transform / opacity are animated (no layout shift).
+   - Entrance & scroll reveals apply only when <html class="motion">
+     (added by motion-init.js unless the visitor prefers reduced motion).
+   - Hover / focus micro-interactions are short transitions and are
+     neutralised by the prefers-reduced-motion block at the end.
+   ========================================================= */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 200ms;
+  --t-base: 320ms;
+  --t-slow: 700ms;
+}
+
+html.motion { scroll-behavior: smooth; }
+
+/* ---------- Keyframes ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes err-in {
+  from { opacity: 0; transform: translate3d(0, -4px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =========================================================
+   Dark blocks clip their own content
+   ========================================================= */
+.hero,
+.closing { position: relative; overflow: hidden; isolation: isolate; }
+
+/* =========================================================
+   Hero entrance (CSS only, plays once on load)
+   ========================================================= */
+.motion [data-hero] { animation: rise var(--t-slow) var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.motion [data-hero="1"] { --d: 60ms; }
+.motion [data-hero="2"] { --d: 140ms; }
+.motion [data-hero="3"] { --d: 260ms; }
+.motion [data-hero="4"] { --d: 360ms; }
+.motion [data-hero="5"] { --d: 440ms; }
+
+.motion .hero .stat { animation: rise 600ms var(--ease-out) both; }
+.motion .hero .stat:nth-child(1) { animation-delay: 520ms; }
+.motion .hero .stat:nth-child(2) { animation-delay: 590ms; }
+.motion .hero .stat:nth-child(3) { animation-delay: 660ms; }
+.motion .hero .stat:nth-child(4) { animation-delay: 730ms; }
+
+
+/* Cursor parallax layer (hero visual) */
+.hero-visual { perspective: 1200px; }
+.case-parallax { will-change: transform; }
+
+/* =========================================================
+   Scroll reveals (classes toggled by motion.js)
+   ========================================================= */
+.motion [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity var(--t-slow) var(--ease-out) var(--delay, 0ms),
+    transform var(--t-slow) var(--ease-out) var(--delay, 0ms);
+}
+.motion [data-reveal="fade"] { transform: none; }
+.motion [data-reveal="scale"] { transform: translate3d(0, 16px, 0) scale(0.98); }
+.motion [data-reveal].is-visible { opacity: 1; transform: none; }
+
+.motion [data-stagger] > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 600ms var(--ease-out) calc(var(--i, 0) * 90ms + var(--delay, 0ms)),
+    transform 600ms var(--ease-out) calc(var(--i, 0) * 90ms + var(--delay, 0ms));
+}
+.motion [data-stagger].is-visible > * { opacity: 1; transform: none; }
+
+/* Safety net: if motion.js never runs, show everything */
+.motion-fallback [data-reveal],
+.motion-fallback [data-stagger] > * { opacity: 1 !important; transform: none !important; }
+
+/* =========================================================
+   Header, navigation, scroll progress
+   ========================================================= */
+.site-header { transition: box-shadow var(--t-base) ease; }
+.is-scrolled .site-header { box-shadow: 0 12px 30px -24px rgba(18, 10, 11, 0.55); }
+
+.scroll-progress {
+  position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--burgundy-900));
+  transform: scaleX(0); transform-origin: left;
+  pointer-events: none;
+}
+
+.header-nav a { position: relative; transition: color var(--t-fast) ease; }
+.header-nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1.5px;
+  background: var(--burgundy-900);
+  transform: scaleX(0); transform-origin: right;
+  transition: transform var(--t-base) var(--ease-out);
+}
+.header-nav a:hover::after,
+.header-nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+
+
+/* =========================================================
+   Buttons & links
+   ========================================================= */
+.btn {
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    box-shadow 260ms var(--ease-out),
+    background-color var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+@media (hover: hover) {
+  .btn:hover { transform: translate3d(0, -2px, 0); }
+  .btn-light:hover {
+    box-shadow: 0 14px 30px -14px rgba(255, 203, 190, 0.6), 0 0 0 1px rgba(255, 203, 190, 0.35);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 14px 28px -14px rgba(18, 10, 11, 0.65), 0 0 0 1px rgba(225, 64, 47, 0.18);
+  }
+}
+.btn:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+  box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.35);
+  transition-duration: 90ms;
+}
+.btn.is-loading::after {
+  content: ""; width: 14px; height: 14px; margin-left: 10px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.link-arrow { transition: color var(--t-fast) ease; }
+.link-arrow::after { display: inline-block; transition: transform var(--t-base) var(--ease-out); }
+.link-arrow:hover::after,
+.link-arrow:focus-visible::after { transform: translate3d(4px, 0, 0); }
+
+/* Animated underline for contact & footer links */
+.contact-block a,
+.site-footer a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 380ms var(--ease-out), color var(--t-fast) ease;
+}
+.contact-block a:hover,
+.site-footer a:hover,
+.contact-block a:focus-visible,
+.site-footer a:focus-visible { background-size: 100% 1px; }
+
+/* =========================================================
+   Cards & lists
+   ========================================================= */
+
+/* Services: soft row highlight */
+.service { position: relative; }
+.service::before {
+  content: ""; position: absolute; top: 0; bottom: 0;
+  left: calc(var(--gutter) * -0.5); right: calc(var(--gutter) * -0.5);
+  background: rgba(18, 10, 11, 0.035);
+  opacity: 0; transition: opacity 400ms var(--ease-out);
+  pointer-events: none; z-index: -1;
+}
+
+@media (hover: hover) {
+  .service:hover::before { opacity: 1; }
+}
+
+/* Steps */
+.step { position: relative; }
+.step::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: var(--accent-soft);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 600ms var(--ease-out);
+}
+.step + .step::before { left: 0; }
+@media (hover: hover) {
+  .step:hover::before { transform: scaleX(1); }
+}
+
+/* Firm cards: lift, shadow and slow image zoom */
+.firm-lift { transition: transform 450ms var(--ease-out); }
+.firm-media { transition: box-shadow 450ms var(--ease-out); }
+.firm-media img { transition: transform 900ms var(--ease-out); }
+@media (hover: hover) {
+  .firm:hover .firm-lift { transform: translate3d(0, -6px, 0); }
+  .firm:hover .firm-media { box-shadow: 0 26px 40px -26px rgba(18, 10, 11, 0.5); }
+  .firm:hover .firm-media img { transform: scale(1.04); }
+}
+
+/* Form card */
+.form-card { transition: box-shadow 500ms var(--ease-out); }
+.form-card:focus-within { box-shadow: 0 30px 60px -36px rgba(18, 10, 11, 0.45); }
+
+/* =========================================================
+   Form micro-interactions
+   ========================================================= */
+.field label,
+.field legend { transition: color var(--t-fast) ease; }
+.field:focus-within > label { color: var(--accent); }
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field select,
+.field textarea {
+  transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+@media (hover: hover) {
+  .field input:not(:focus):hover,
+  .field select:not(:focus):hover,
+  .field textarea:not(:focus):hover { border-color: var(--ink-mute); }
+}
+.field-error:not(:empty) { animation: err-in 260ms var(--ease-out); }
+
+.chip span {
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease,
+    border-color var(--t-fast) ease, transform 150ms var(--ease-out);
+}
+.chip span::before {
+  content: "\2713"; display: inline-block; overflow: hidden; vertical-align: top;
+  width: 0; margin-right: 0; opacity: 0;
+  transition: width var(--t-fast) var(--ease-out), margin var(--t-fast) var(--ease-out), opacity var(--t-fast) ease;
+}
+.chip input:checked + span::before { width: 0.85em; margin-right: 6px; opacity: 1; }
+.chip:active span { transform: scale(0.96); }
+
+.check input { transition: transform 150ms var(--ease-out); }
+.check:active input { transform: scale(0.9); }
+
+/* Success state */
+.success-mark {
+  display: block; position: relative; width: 44px; height: 44px; margin-bottom: 20px;
+  border-radius: 50%; background: var(--burgundy-900);
+}
+.success-mark::after {
+  content: ""; position: absolute; left: 14px; top: 14px;
+  width: 16px; height: 9px;
+  border-left: 2px solid var(--accent-soft); border-bottom: 2px solid var(--accent-soft);
+  transform: rotate(-45deg);
+}
+.motion .form-success:not([hidden]) { animation: rise 600ms var(--ease-out) both; }
+.motion .form-success:not([hidden]) .success-mark { animation: pop 450ms var(--ease-out) 120ms both; }
+
+/* =========================================================
+   Reduced motion: remove movement, keep state changes
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .btn:hover,
+  .firm:hover .firm-lift,
+  .firm:hover .firm-media img { transform: none !important; }
+  .case-parallax { transform: none !important; }
+}

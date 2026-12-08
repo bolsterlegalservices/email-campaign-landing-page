@@ -1,0 +1,21 @@
+{
+  "name": "bolster-campaign-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bolster AI email campaign landing page",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "nodemailer": "^10.6.2"
+  }
+}

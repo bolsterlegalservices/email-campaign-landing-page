@@ -1,0 +1,128 @@
+/* =========================================================
+   Bolster AI: curved UI layer
+   Loaded after landing.css, motion.css and visuals.css.
+   Rounds components and turns alternating sections into
+   soft, inset panels. Colors, layout and content are unchanged.
+   ========================================================= */
+
+:root {
+  --r-xs: 6px;      /* small chips, tabs */
+  --r-sm: 12px;     /* inputs */
+  --r-md: 16px;     /* cards */
+  --r-lg: 24px;     /* large cards, stages */
+  --r-xl: clamp(28px, 4vw, 48px);  /* section panels */
+  --r-pill: 999px;
+  --panel-inset: clamp(8px, 1.5vw, 20px);
+  --radius: var(--r-md); /* legacy token used by landing.css */
+}
+
+/* ---------- Buttons & small controls ---------- */
+.btn { border-radius: var(--r-pill); }
+.btn-sm { padding: 0 22px; }
+.skip-link { border-radius: var(--r-pill); }
+
+/* ---------- Alternating sections become inset rounded panels ---------- */
+.services,
+.products,
+.closing {
+  margin-left: var(--panel-inset);
+  margin-right: var(--panel-inset);
+  border-radius: var(--r-xl);
+}
+.services,
+.products { position: relative; }
+.closing { margin-bottom: var(--panel-inset); }
+/* clip (not hidden) so the sticky service illustrations keep working */
+.services,
+.products { overflow: clip; }
+.products { background: var(--cream-alt); }
+.security { background: transparent; }
+
+/* Keep panel content on the same edges as the rest of the page:
+   the panel is 2 x inset narrower, so shrink the container and its gutter by the same amount. */
+.services > .container,
+.products > .container,
+.closing > .container {
+  max-width: calc(var(--container) - 2 * var(--panel-inset));
+  padding-left: max(12px, calc(var(--gutter) - var(--panel-inset)));
+  padding-right: max(12px, calc(var(--gutter) - var(--panel-inset)));
+}
+
+/* ---------- Footer: curved top ---------- */
+.site-footer {
+  border-top: 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+}
+
+/* ---------- Cards, media & forms ---------- */
+.firm-media { border-radius: var(--r-lg); }
+.form-card { border-radius: var(--r-lg); }
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field select { border-radius: var(--r-sm); }
+.field textarea { border-radius: 14px; }
+.check input { border-radius: 4px; }
+.success-mark { border-radius: 50%; }
+
+/* Services row hover highlight follows the curve */
+.service::before { border-radius: var(--r-md); }
+
+/* ---------- Product visuals ---------- */
+.vz-card { border-radius: var(--r-md); }
+.vz-card-head { border-radius: var(--r-md) var(--r-md) 0 0; }
+.inbox-bar { border-radius: var(--r-md) var(--r-md) 0 0; }
+.service-visual { border-radius: var(--r-lg); }
+.vz-page { border-radius: 8px; }
+.cf-tab { border-radius: var(--r-xs); }
+
+/* ---------- Header: floating pill over the hero ----------
+   The header leaves the page flow and floats; the hero gets the same
+   space back as top padding so nothing below moves.
+   The logo stays on the page's content edge; the CTA nests in the pill's right end. */
+:root {
+  --pill-top: 14px;
+  --pill-h: 60px;
+  --pill-pad: clamp(14px, 2vw, 24px);
+  --pill-edge: max(8px, calc(var(--gutter) - var(--pill-pad)));
+}
+html { scroll-padding-top: calc(var(--pill-top) + var(--pill-h) + 20px); }
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  padding-top: var(--pill-top);
+  background: transparent;
+  border-bottom: 0;
+  pointer-events: none;
+}
+.is-scrolled .site-header { box-shadow: none; }
+.site-header .header-inner {
+  pointer-events: auto;
+  position: relative;
+  width: calc(100% - 2 * var(--pill-edge));
+  max-width: calc(var(--container) - 2 * var(--gutter) + 2 * var(--pill-pad));
+  min-height: var(--pill-h);
+  margin: 0 auto;
+  padding: 0 8px 0 var(--pill-pad);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  box-shadow: 0 8px 24px -16px rgba(18, 10, 11, 0.5);
+  transition: box-shadow 320ms ease;
+}
+.is-scrolled .site-header .header-inner {
+  box-shadow: 0 14px 32px -20px rgba(18, 10, 11, 0.45);
+}
+.hero { padding-top: calc(var(--pill-top) + var(--pill-h) + clamp(64px, 9vw, 120px)); }
+
+/* Reading progress runs along the straight part of the pill's lower edge */
+.site-header .scroll-progress {
+  left: calc(var(--pill-h) / 2); right: calc(var(--pill-h) / 2);
+  width: auto; bottom: -1px;
+  border-radius: 2px;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  :root { --r-xl: 28px; --r-lg: 20px; --pill-top: 10px; --pill-h: 54px; }
+  .site-header .header-inner { padding-right: 7px; min-height: var(--pill-h); }
+}

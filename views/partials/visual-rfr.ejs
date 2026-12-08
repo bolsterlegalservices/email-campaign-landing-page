@@ -1,0 +1,43 @@
+<%
+  /* Records & billing requests: each provider moves Identified -> Requested -> Received.
+     Expects `v` (c.services.visuals.rfr) and `sample`. Base markup is the finished state. */
+  const total = v.providers.length;
+  const done = v.providers.filter((p) => p.received).length;
+  const pending = total - done;
+%>
+<div class="vz vz-rfr" data-vz>
+  <div class="vz-card rfr-card">
+    <div class="inbox-bar">
+      <span class="inbox-title"><%= v.title %></span>
+      <span class="vz-sample"><%= sample %></span>
+    </div>
+    <p class="rfr-case"><%= v.caseTitle %></p>
+    <ul class="rfr-list">
+      <% v.providers.forEach((p, k) => { %>
+      <li class="rfr-row<%= p.received ? '' : ' is-open' %>" data-k="<%= k %>">
+        <div class="rfr-who">
+          <strong><%= p.name %></strong>
+          <span><%= v.foundIn %>: <%= p.source %></span>
+        </div>
+        <div class="rfr-status">
+          <span class="rfr-pill st-id" aria-hidden="true"><%= v.states.identified %></span>
+          <% if (p.received) { %>
+          <span class="rfr-pill st-rq" aria-hidden="true"><%= v.states.requested %></span>
+          <span class="rfr-pill st-ok st-final"><%= v.states.received %></span>
+          <% } else { %>
+          <span class="rfr-pill st-rq st-final"><%= v.states.requested %></span>
+          <% } %>
+          <% if (!p.received) { %><span class="rfr-note"><%= v.followUp %></span><% } %>
+        </div>
+      </li>
+      <% }) %>
+    </ul>
+    <div class="rfr-foot">
+      <div class="rfr-progress">
+        <span class="rfr-count"><strong data-count-to="<%= done %>" data-count-delay="2700" data-count-ms="1400"><%= done %></strong> of <%= total %> <%= v.receivedLabel %></span>
+        <span class="rfr-bar"><i data-rfr-fill="<%= Math.round(done / total * 100) %>"></i></span>
+      </div>
+      <% if (pending) { %><span class="cf-badge cf-flag rfr-flag"><%= pending %> <%= v.followUp.toLowerCase() %></span><% } %>
+    </div>
+  </div>
+</div>

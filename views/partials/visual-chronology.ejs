@@ -1,0 +1,42 @@
+<%
+  /* Medical records condense into a dated chronology. Expects `ch` (c.services.visuals.chronology). */
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const pageClasses = ['p4', 'p3', 'p2', 'p1'];
+  const stack = ch.stack.slice(-4);
+%>
+<div class="vz vz-chrono" data-vz>
+  <div class="vz-stack">
+    <div class="vz-pages">
+      <% stack.forEach((label, i) => { const top = i === stack.length - 1; %>
+      <div class="vz-page <%= pageClasses[pageClasses.length - stack.length + i] %>">
+        <span class="pg-h"><%= label %></span>
+        <% if (top) { %>
+          <span class="pg-l"></span>
+          <span class="pg-l hl hl1"></span>
+          <span class="pg-l s"></span>
+          <span class="pg-l hl hl2"></span>
+          <span class="pg-l"></span>
+          <span class="pg-l s hl hl3"></span>
+          <span class="pg-l"></span>
+        <% } else { %>
+          <span class="pg-l"></span><span class="pg-l s"></span><span class="pg-l"></span>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+    <p class="vz-count"><strong data-count-to="<%= ch.pages %>" data-count-delay="400" data-count-ms="1500"><%= fmt(ch.pages) %></strong> <%= ch.pagesLabel %></p>
+  </div>
+
+  <div class="vz-card vz-chrono-card">
+    <div class="vz-card-head">
+      <span><%= ch.title %></span>
+      <span class="vz-sample"><%= ch.sampleLabel %></span>
+    </div>
+    <ol class="vz-timeline">
+      <% ch.entries.forEach((e) => { %>
+      <li><time><%= e.date %></time><div><strong><%= e.title %></strong><span><%= e.detail %></span></div><em><%= e.page %></em></li>
+      <% }) %>
+    </ol>
+    <p class="vz-chrono-foot"><%= ch.foot %></p>
+  </div>
+</div>

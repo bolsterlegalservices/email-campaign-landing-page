@@ -1,0 +1,59 @@
+<%
+  /* Drafted demand letter scrolling from the letterhead to the signature block.
+     Expects `v` (c.services.visuals.demand) and `sample`. No amounts are shown.
+     Base markup is the finished state: scrolled to the last page, ready for review. */
+  const last = v.pages[v.pages.length - 1];
+%>
+<div class="vz vz-demand" data-vz>
+  <div class="vz-card dm-card">
+    <div class="inbox-bar dm-bar">
+      <span class="dm-file"><span class="dm-w" aria-hidden="true">W</span><span class="dm-name"><%= v.file %></span></span>
+      <span class="dm-state">
+        <span class="dm-chip dm-drafting" aria-hidden="true"><%= v.drafting %></span>
+        <span class="dm-chip dm-ready"><%= v.ready %></span>
+      </span>
+    </div>
+
+    <div class="dm-view">
+      <div class="dm-pages">
+        <% v.pages.forEach((p, k) => { %>
+        <section class="dm-page">
+          <% if (k === 0) { %>
+          <div class="dm-head">
+            <span class="dm-firm"><%= v.firm %></span>
+            <span class="dm-date"><%= v.date %></span>
+          </div>
+          <p class="dm-re"><%= v.re %> <span class="vz-sample"><%= sample %></span></p>
+          <p class="dm-line dm-greet"><%= v.greeting %></p>
+          <% } %>
+          <p class="dm-h"><%= p.heading %></p>
+          <% p.text.forEach((t) => { %><p class="dm-line"><%= t %></p><% }) %>
+          <% if (p.exhibits) { %>
+          <p class="dm-ex"><% p.exhibits.forEach((x) => { %><span><%= x %></span><% }) %></p>
+          <% } %>
+          <% if (p.closing) { %>
+          <div class="dm-sign">
+            <p class="dm-line"><%= p.closing %></p>
+            <span class="dm-sigline" aria-hidden="true"></span>
+            <p class="dm-signer"><%= p.signer %></p>
+            <span class="dm-chip dm-await"><%= p.signHint %></span>
+          </div>
+          <% } %>
+          <span class="dm-pno"><%= v.pageWord %> <%= p.n %></span>
+        </section>
+        <% }) %>
+      </div>
+      <span class="dm-track" aria-hidden="true"><i></i></span>
+    </div>
+
+    <div class="dm-foot">
+      <span class="dm-count">
+        <%= v.pageWord %>
+        <span class="dm-n">
+          <% v.pages.forEach((p, k) => { %><span class="dm-n<%= k + 1 %><%= k === v.pages.length - 1 ? ' dm-n-last' : '' %>"<%- k === v.pages.length - 1 ? '' : ' aria-hidden="true"' %>><%= p.n %></span><% }) %>
+        </span>
+        <%= v.ofWord %> <%= v.pagesTotal %>
+      </span>
+    </div>
+  </div>
+</div>

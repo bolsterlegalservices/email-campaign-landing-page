@@ -1,0 +1,401 @@
+/* =========================================================
+   Bolster AI: product visuals
+   - Hero: medical records -> chronology (.vz-chrono)
+   - Services:  intake email -> case file in one card (.vz-intake, service 01),
+                records requests tracked (.vz-rfr, service 02),
+                demand letter scrolls to its signature (.vz-demand, service 04)
+   Base styles are the finished state (what reduced-motion visitors see).
+   Animations apply only under html.motion and run while the visual has
+   .is-playing (hero: on load; services: when scrolled into view).
+   ========================================================= */
+
+/* ---------- Shared ---------- */
+.vz { position: relative; width: 100%; color: var(--ink); font-size: 14px; line-height: 1.4; text-align: left; }
+.vz-card {
+  background: var(--paper); border-radius: 6px;
+  box-shadow: 0 30px 60px -24px rgba(20, 2, 6, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.vz-sample {
+  display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-mute); border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+
+@keyframes vz-up    { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes vz-left  { from { opacity: 0; transform: translate3d(-10px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes vz-fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vz-pop   { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes vz-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes vz-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes vz-ring  { 0% { box-shadow: 0 0 0 0 rgba(225, 64, 47, 0.5); } 100% { box-shadow: 0 0 0 8px rgba(225, 64, 47, 0); } }
+/* Hold every animation at its first frame until the visual is playing */
+.motion .vz:not(.is-playing),
+.motion .vz:not(.is-playing) *,
+.motion .vz:not(.is-playing) *::before,
+.motion .vz:not(.is-playing) *::after { animation-play-state: paused !important; }
+.motion.motion-fallback .vz:not(.is-playing),
+.motion.motion-fallback .vz:not(.is-playing) *,
+.motion.motion-fallback .vz:not(.is-playing) *::before,
+.motion.motion-fallback .vz:not(.is-playing) *::after { animation-play-state: running !important; }
+
+/* =========================================================
+   Hero: records -> chronology
+   ========================================================= */
+
+.vz-chrono { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 26px; align-items: center; }
+
+.vz-pages { position: relative; height: 186px; }
+.vz-page {
+  position: absolute; left: 0; top: 0; width: 124px; height: 168px;
+  display: flex; flex-direction: column; gap: 7px; padding: 14px 12px;
+  border-radius: 3px; background: var(--paper);
+  box-shadow: 0 14px 28px -16px rgba(20, 2, 6, 0.75);
+  transform-origin: 50% 100%;
+  /* finished state: a tidy, squared-up stack */
+  transform: translate(var(--sx, 0), var(--sy, 0)) scale(0.94);
+  opacity: var(--o, 1);
+}
+.vz-page.p4 { --r: -9deg; --tx: -10px; --ty: 6px; --sx: 9px;  --sy: 9px;  --o: 0.7;  --d: 300ms; }
+.vz-page.p3 { --r: -3deg; --tx: -2px;  --ty: 2px; --sx: 6px;  --sy: 6px;  --o: 0.8;  --d: 380ms; }
+.vz-page.p2 { --r: 5deg;  --tx: 8px;   --ty: 4px; --sx: 3px;  --sy: 3px;  --o: 0.9;  --d: 460ms; }
+.vz-page.p1 { --r: 0deg;  --tx: 0px;   --ty: 0px; --sx: 0px;  --sy: 0px;  --o: 1;    --d: 540ms; }
+@keyframes vz-fan-in {
+  from { opacity: 0; transform: translate(0, 20px) rotate(0deg); }
+  to   { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(var(--r)); }
+}
+@keyframes vz-settle {
+  from { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(var(--r)); }
+  to   { opacity: var(--o, 1); transform: translate(var(--sx, 0), var(--sy, 0)) scale(0.94); }
+}
+.motion .vz-page { animation: vz-fan-in 700ms var(--ease-out) var(--d) both, vz-settle 700ms var(--ease-in-out) 2000ms forwards; }
+
+.pg-h { font-size: 8.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.pg-l { position: relative; display: block; height: 5px; border-radius: 2px; background: #e6ddd0; }
+.pg-l.s { width: 70%; }
+.pg-l.hl::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 2px;
+  background: rgba(243, 205, 140, 0.95); transform-origin: left;
+}
+.motion .pg-l.hl::after { animation: vz-grow-x 450ms var(--ease-out) var(--h, 1050ms) both; }
+.hl1 { --h: 1050ms; } .hl2 { --h: 1300ms; } .hl3 { --h: 1550ms; }
+
+.vz-count { margin-top: 18px; font-size: 12px; color: var(--on-dark-soft); }
+.vz-count strong { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: var(--cream); font-variant-numeric: tabular-nums; }
+.motion .vz-count { animation: vz-fade 500ms ease 400ms both; }
+
+.vz-chrono-card { overflow: hidden; }
+.motion .vz-chrono-card { animation: vz-up 600ms var(--ease-out) 1500ms both; }
+.vz-card-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px;
+  border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.vz-timeline { position: relative; padding: 12px 16px 8px; }
+.vz-timeline::before {
+  content: ""; position: absolute; left: 76px; top: 24px; bottom: 26px; width: 1px;
+  background: var(--line-strong); transform-origin: top;
+}
+.motion .vz-timeline::before { animation: vz-grow-y 1000ms var(--ease-in-out) 1800ms both; }
+.vz-timeline li { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 7px 0; }
+.vz-timeline li::before {
+  content: ""; position: absolute; left: 56px; top: 11px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--accent);
+}
+.vz-timeline time { font-size: 11.5px; font-weight: 700; color: var(--burgundy-900); text-align: right; padding-top: 1px; }
+.vz-timeline div { padding-left: 14px; }
+.vz-timeline strong { display: block; font-size: 13px; }
+.vz-timeline div span { font-size: 12px; color: var(--ink-soft); }
+.vz-timeline em {
+  font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--ink-mute);
+  border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+}
+.vz-timeline li:nth-child(1) { --n: 1950ms; }
+.vz-timeline li:nth-child(2) { --n: 2130ms; }
+.vz-timeline li:nth-child(3) { --n: 2310ms; }
+.vz-timeline li:nth-child(4) { --n: 2490ms; }
+.vz-timeline li:nth-child(5) { --n: 2670ms; }
+.vz-timeline li:nth-child(n+6) { --n: 2850ms; }
+.motion .vz-timeline li::before { animation: vz-pop 380ms var(--ease-out) var(--n) both; }
+.motion .vz-timeline time { animation: vz-fade 400ms ease var(--n) both; }
+.motion .vz-timeline div { animation: vz-left 450ms var(--ease-out) calc(var(--n) + 80ms) both; }
+.motion .vz-timeline em { animation: vz-fade 400ms ease calc(var(--n) + 250ms) both; }
+.vz-chrono-foot { padding: 10px 16px 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-mute); }
+.motion .vz-chrono-foot { animation: vz-fade 500ms ease 3200ms both; }
+
+/* =========================================================
+   Services rows with an illustration
+   (description + features | visual on a burgundy stage)
+   ========================================================= */
+
+.service-visual {
+  position: relative; isolation: isolate; min-width: 0;
+  border-radius: 8px; padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 36px);
+  background: var(--burgundy-900);
+  color: var(--on-dark);
+}
+.service-visual .vz { margin: 0 auto; }
+
+/* =========================================================
+   Intake email -> case file, in one card
+   The inbox header swaps to the case file; each attachment is identified,
+   slides into its folder slot and takes its new name.
+   Finished state (base styles): the case file.
+   ========================================================= */
+.vz-intake { max-width: 520px; --u: 38px; }
+.ix-card { overflow: hidden; }
+.inbox-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--cream-alt);
+}
+.inbox-title { font-weight: 800; font-size: 13px; }
+.inbox-meta { font-size: 12px; color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-swap { display: grid; min-width: 0; }
+.ix-before, .ix-after { grid-area: 1 / 1; display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+.ix-after strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.ix-before { opacity: 0; }
+.cf-tab { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cream); background: var(--burgundy-900); padding: 4px 8px; border-radius: 3px; white-space: nowrap; }
+
+.ix-mail { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.mail-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 6px; }
+.mail-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.mail-top time { font-size: 11.5px; color: var(--ink-mute); white-space: nowrap; }
+.mail-subject { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+.ix-list { position: relative; margin: 6px 0; }
+.ix-heads, .ix-rows { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ix-head, .ix-row { position: absolute; left: 0; right: 0; top: 0; height: var(--u); transform: translate3d(0, var(--yb), 0); }
+.ix-head {
+  display: flex; align-items: flex-end; padding: 0 18px 6px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+.ix-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 0 18px 0 28px; }
+.ix-icon { width: 9px; height: 11px; border: 1.5px solid var(--accent); border-radius: 2px; }
+.ix-name { display: grid; min-width: 0; font-size: 12.5px; }
+.ix-old, .ix-new { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-old { color: var(--ink-soft); opacity: 0; }
+.ix-new { color: var(--ink); font-weight: 600; }
+.ix-type { display: grid; justify-items: end; }
+.ix-sk, .ix-label { grid-area: 1 / 1; font-size: 10.5px; font-weight: 700; white-space: nowrap; padding: 3px 9px; border-radius: 999px; }
+.ix-sk {
+  opacity: 0; color: var(--ink-mute);
+  background: linear-gradient(90deg, var(--cream-alt) 0%, #fff 50%, var(--cream-alt) 100%); background-size: 200% 100%;
+}
+.ix-label { color: var(--burgundy-800); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--accent-soft); }
+.ix-rows .ix-row:nth-child(1) { --i: 0; } .ix-rows .ix-row:nth-child(2) { --i: 1; } .ix-rows .ix-row:nth-child(3) { --i: 2; }
+.ix-rows .ix-row:nth-child(4) { --i: 3; } .ix-rows .ix-row:nth-child(5) { --i: 4; } .ix-rows .ix-row:nth-child(n+6) { --i: 5; }
+.ix-heads .ix-head:nth-child(1) { --h: 0; } .ix-heads .ix-head:nth-child(2) { --h: 1; } .ix-heads .ix-head:nth-child(n+3) { --h: 2; }
+.ya-0 { --ya: calc(0 * var(--u)); } .yb-0 { --yb: calc(0 * var(--u)); }
+.ya-1 { --ya: calc(1 * var(--u)); } .yb-1 { --yb: calc(1 * var(--u)); }
+.ya-2 { --ya: calc(2 * var(--u)); } .yb-2 { --yb: calc(2 * var(--u)); }
+.ya-3 { --ya: calc(3 * var(--u)); } .yb-3 { --yb: calc(3 * var(--u)); }
+.ya-4 { --ya: calc(4 * var(--u)); } .yb-4 { --yb: calc(4 * var(--u)); }
+.ya-5 { --ya: calc(5 * var(--u)); } .yb-5 { --yb: calc(5 * var(--u)); }
+.ya-6 { --ya: calc(6 * var(--u)); } .yb-6 { --yb: calc(6 * var(--u)); }
+.ya-7 { --ya: calc(7 * var(--u)); } .yb-7 { --yb: calc(7 * var(--u)); }
+.ya-8 { --ya: calc(8 * var(--u)); } .yb-8 { --yb: calc(8 * var(--u)); }
+.ya-9 { --ya: calc(9 * var(--u)); } .yb-9 { --yb: calc(9 * var(--u)); }
+.ya-10 { --ya: calc(10 * var(--u)); } .yb-10 { --yb: calc(10 * var(--u)); }
+.ya-11 { --ya: calc(11 * var(--u)); } .yb-11 { --yb: calc(11 * var(--u)); }
+.ix-h-5 { height: calc(5 * var(--u)); }
+.ix-h-6 { height: calc(6 * var(--u)); }
+.ix-h-7 { height: calc(7 * var(--u)); }
+.ix-h-8 { height: calc(8 * var(--u)); }
+.ix-h-9 { height: calc(9 * var(--u)); }
+.ix-h-10 { height: calc(10 * var(--u)); }
+.ix-h-11 { height: calc(11 * var(--u)); }
+.ix-h-12 { height: calc(12 * var(--u)); }
+
+.cf-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid var(--line); }
+.cf-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.cf-ok { background: #e7efe1; color: #2f5a22; }
+.cf-flag { background: #f7dedd; color: #9b1c1c; }
+
+@keyframes vz-hide  { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ix-move  { from { transform: translate3d(0, var(--ya), 0); } to { transform: translate3d(0, var(--yb), 0); } }
+@keyframes ix-shimmer { to { background-position: -200% 0; } }
+
+/* 1. the email arrives with its attachments */
+.motion .ix-card { animation: vz-up 600ms var(--ease-out) 100ms both; }
+.motion .ix-mail { animation: vz-fade 450ms ease 450ms both; }
+.motion .ix-mail .mail-dot { animation: vz-ring 900ms ease-out 700ms 2 both; }
+.motion .ix-before { animation: vz-hide 300ms ease 2700ms both; }
+.motion .ix-after { animation: vz-fade 400ms ease 2800ms both; }
+.motion .ix-row {
+  animation: vz-fade 400ms ease calc(800ms + var(--i) * 120ms) both,
+             ix-move 800ms var(--ease-in-out) calc(2700ms + var(--i) * 70ms) both;
+}
+/* 2. each attachment is identified */
+.motion .ix-sk { animation: vz-hide 220ms ease calc(1700ms + var(--i) * 150ms) both, ix-shimmer 1.1s linear infinite; }
+.motion .ix-label { animation: vz-fade 300ms ease calc(1700ms + var(--i) * 150ms) both; }
+/* 3. the card becomes the case file: folders appear, files move in and are renamed */
+.motion .ix-head { animation: vz-fade 450ms ease calc(2900ms + var(--h) * 120ms) both; }
+.motion .ix-old { animation: vz-hide 300ms ease calc(3400ms + var(--i) * 110ms) both; }
+.motion .ix-new { animation: vz-fade 350ms ease calc(3450ms + var(--i) * 110ms) both; }
+.motion .ix-foot { animation: vz-fade 400ms ease 4100ms both; }
+.motion .ix-foot .cf-badge { animation: vz-pop 420ms var(--ease-out) 4200ms both; }
+.motion .ix-foot .cf-flag { animation-delay: 4350ms; }
+
+/* =========================================================
+   Demand letter: the draft scrolls from the letterhead to the signature
+   One document window; pages scroll by inside it, the page counter and the
+   scrollbar follow, and the status turns to "Ready for attorney review".
+   No amounts are shown. Finished state (base styles): last page in view.
+   ========================================================= */
+.vz-demand { max-width: 520px; --ph: 292px; --gap: 14px; --step: calc(var(--ph) + var(--gap)); }
+.dm-card { overflow: hidden; }
+.dm-file { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dm-w {
+  display: grid; place-items: center; flex: none; width: 20px; height: 24px; border-radius: 3px;
+  font-size: 11px; font-weight: 800; color: #fff; background: #2b579a;
+}
+.dm-name { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-state { display: grid; justify-items: end; flex: none; }
+.dm-chip { grid-area: 1 / 1; font-size: 11px; font-weight: 700; white-space: nowrap; padding: 4px 10px; border-radius: 999px; }
+.dm-drafting { color: var(--ink-mute); background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); opacity: 0; }
+.dm-ready, .dm-await { color: var(--burgundy-800); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--accent-soft); }
+
+.dm-view { position: relative; height: calc(var(--ph) + 2 * var(--gap)); overflow: hidden; background: var(--cream-alt); }
+.dm-pages {
+  display: grid; gap: var(--gap); padding: var(--gap) 30px var(--gap) 20px;
+  transform: translate3d(0, calc(-2 * var(--step)), 0);
+}
+.dm-page {
+  position: relative; height: var(--ph); box-sizing: border-box; overflow: hidden;
+  padding: 18px 20px 26px; background: #fff; border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--line), 0 10px 24px -18px rgba(18, 10, 11, 0.4);
+}
+.dm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 7px; border-bottom: 1.5px solid var(--burgundy-900); }
+.dm-firm { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--burgundy-900); line-height: 1; }
+.dm-date { font-size: 11px; color: var(--ink-mute); white-space: nowrap; }
+.dm-re { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 8px; font-size: 12.5px; font-weight: 700; }
+.dm-h { margin: 6px 0 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.dm-line { margin: 0 0 6px; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
+.dm-greet { color: var(--ink); }
+.dm-ex { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.dm-ex span { font-size: 10.5px; font-weight: 700; color: var(--burgundy-800); background: var(--brand-50); border-radius: 4px; padding: 2px 7px; }
+.dm-sign { margin-top: 10px; display: grid; justify-items: start; }
+.dm-sigline { display: block; width: 170px; height: 1px; margin: 22px 0 5px; background: var(--ink-mute); transform-origin: left; }
+.dm-signer { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--ink); }
+.dm-await { grid-area: auto; }
+.dm-pno { position: absolute; right: 14px; bottom: 9px; font-size: 10px; color: var(--ink-mute); }
+.dm-track { position: absolute; right: 10px; top: var(--gap); bottom: var(--gap); width: 4px; border-radius: 4px; background: rgba(18, 10, 11, 0.06); }
+.dm-track i { display: block; height: 33.333%; border-radius: inherit; background: var(--line-strong); transform: translate3d(0, 200%, 0); }
+
+.dm-foot { display: flex; justify-content: flex-end; padding: 9px 18px 11px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-mute); }
+.dm-count { display: inline-flex; align-items: baseline; gap: 4px; }
+.dm-n { display: inline-grid; justify-items: center; min-width: 2ch; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dm-n > span { grid-area: 1 / 1; }
+.dm-n > span:not(.dm-n-last) { opacity: 0; }
+
+/* stagger each page's content from its own start time (--p0) */
+.dm-page:nth-child(1) { --p0: 450ms; }
+.dm-page:nth-child(2) { --p0: 3500ms; }
+.dm-page:nth-child(n+3) { --p0: 5400ms; }
+.dm-page > :nth-child(1) { --k: 0; } .dm-page > :nth-child(2) { --k: 1; } .dm-page > :nth-child(3) { --k: 2; }
+.dm-page > :nth-child(4) { --k: 3; } .dm-page > :nth-child(5) { --k: 4; } .dm-page > :nth-child(6) { --k: 5; }
+.dm-page > :nth-child(n+7) { --k: 6; }
+
+@keyframes dm-scroll {
+  0%, 18%  { transform: translate3d(0, 0, 0); }
+  36%, 64% { transform: translate3d(0, calc(-1 * var(--step)), 0); }
+  82%, 100% { transform: translate3d(0, calc(-2 * var(--step)), 0); }
+}
+@keyframes dm-thumb {
+  0%, 18%  { transform: translate3d(0, 0, 0); }
+  36%, 64% { transform: translate3d(0, 100%, 0); }
+  82%, 100% { transform: translate3d(0, 200%, 0); }
+}
+
+.motion .dm-card { animation: vz-up 600ms var(--ease-out) 100ms both; }
+.motion .dm-pages { animation: dm-scroll 4000ms var(--ease-in-out) 2200ms both; }
+.motion .dm-track i { animation: dm-thumb 4000ms var(--ease-in-out) 2200ms both; }
+.motion .dm-page > :not(.dm-pno) { animation: vz-fade 450ms ease calc(var(--p0) + var(--k) * 170ms) both; }
+.motion .dm-sigline { animation: vz-grow-x 600ms var(--ease-out) calc(var(--p0) + 700ms) both; }
+.motion .dm-signer { animation: vz-fade 400ms ease calc(var(--p0) + 950ms) both; }
+.motion .dm-sign .dm-await { animation: vz-pop 420ms var(--ease-out) calc(var(--p0) + 1150ms) both; }
+/* page counter: 1 -> 5 -> 12 as the pages scroll by */
+.motion .dm-n1 { animation: vz-hide 200ms ease 3200ms both; }
+.motion .dm-n2 { animation: vz-fade 200ms ease 3250ms both, vz-hide 200ms ease 5000ms forwards; }
+.motion .dm-n-last { animation: vz-fade 200ms ease 5050ms both; }
+/* status: drafting -> ready for attorney review */
+.motion .dm-drafting { animation: vz-hide 250ms ease 6500ms both; }
+.motion .dm-ready { animation: vz-pop 420ms var(--ease-out) 6550ms both; }
+
+/* =========================================================
+   Records retrieval: requests tracked Identified -> Requested -> Received
+   ========================================================= */
+.vz-rfr { max-width: 520px; }
+.rfr-card { overflow: hidden; }
+.rfr-case { padding: 10px 18px 2px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.rfr-list { list-style: none; margin: 0; padding: 4px 0; }
+.rfr-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 11px 18px; border-bottom: 1px solid var(--line);
+}
+.rfr-row:last-child { border-bottom: 0; }
+.rfr-who strong { display: block; font-size: 13px; }
+.rfr-who span { display: block; font-size: 11.5px; color: var(--ink-mute); margin-top: 1px; }
+.rfr-status { display: grid; justify-items: end; row-gap: 4px; }
+.rfr-pill {
+  grid-area: 1 / 1; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+}
+.st-id { background: var(--cream-alt); color: var(--ink-soft); }
+.st-rq { background: var(--brand-50); color: var(--burgundy-800); box-shadow: inset 0 0 0 1px var(--accent-soft); }
+.st-ok { background: #e7efe1; color: #2f5a22; }
+.rfr-pill:not(.st-final) { opacity: 0; } /* finished state shows only the last status */
+.rfr-note { grid-row: 2; font-size: 10.5px; font-weight: 700; color: var(--burgundy-900); white-space: nowrap; }
+.rfr-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 18px 14px; border-top: 1px solid var(--line); background: var(--cream-alt);
+}
+.rfr-progress { display: grid; gap: 6px; min-width: 160px; flex: 1; max-width: 240px; }
+.rfr-count { font-size: 12px; color: var(--ink-soft); }
+.rfr-count strong { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rfr-bar { display: block; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.rfr-bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad); transform-origin: left; transform: scaleX(var(--fill, 0.75)); }
+.rfr-row:nth-child(1) { --k: 0; } .rfr-row:nth-child(2) { --k: 1; }
+.rfr-row:nth-child(3) { --k: 2; } .rfr-row:nth-child(n+4) { --k: 3; }
+
+@keyframes vz-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes vz-bar { from { transform: scaleX(0); } }
+
+.motion .rfr-card { animation: vz-up 600ms var(--ease-out) 100ms both; }
+.motion .rfr-case { animation: vz-fade 400ms ease 350ms both; }
+.motion .rfr-row { animation: vz-left 450ms var(--ease-out) calc(450ms + var(--k) * 180ms) both; }
+/* 1. provider identified in the case documents */
+.motion .st-id { animation: vz-fade 250ms ease calc(600ms + var(--k) * 180ms) both, vz-out 220ms ease calc(1500ms + var(--k) * 300ms) forwards; }
+/* 2. records and billing requested */
+.motion .st-rq { animation: vz-pop 380ms var(--ease-out) calc(1500ms + var(--k) * 300ms) both; }
+.motion .rfr-row:not(.is-open) .st-rq { animation: vz-pop 380ms var(--ease-out) calc(1500ms + var(--k) * 300ms) both, vz-out 220ms ease calc(2700ms + var(--k) * 450ms) forwards; }
+/* 3. received (the last provider stays outstanding and gets a follow-up) */
+.motion .st-ok { animation: vz-pop 420ms var(--ease-out) calc(2700ms + var(--k) * 450ms) both; }
+.motion .rfr-note { animation: vz-left 400ms var(--ease-out) 4200ms both; }
+.motion .rfr-foot { animation: vz-fade 400ms ease 2500ms both; }
+.motion .rfr-bar i { animation: vz-bar 1400ms var(--ease-in-out) 2700ms both; }
+.motion .rfr-flag { animation: vz-pop 420ms var(--ease-out) 4400ms both; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .vz { font-size: 13px; }
+  .vz-intake { --u: 48px; }
+  .ix-row { grid-template-columns: 12px minmax(0, 1fr); row-gap: 3px; align-content: center; padding: 0 14px 0 18px; }
+  .ix-head { padding: 0 14px 4px; }
+  .ix-type { grid-column: 2; justify-items: start; }
+  .ix-sk, .ix-label { padding: 1px 7px; font-size: 10px; }
+  .ix-bar .inbox-meta { display: none; }
+  .vz-chrono { grid-template-columns: 1fr; gap: 20px; }
+  .vz-stack { display: flex; align-items: center; gap: 28px; }
+  .vz-pages { width: 116px; height: 150px; flex-shrink: 0; }
+  .vz-page { width: 104px; height: 138px; padding: 10px; gap: 5px; }
+  .vz-count { margin-top: 0; }
+  .vz-timeline li { grid-template-columns: 50px minmax(0, 1fr) auto; gap: 18px; }
+  .vz-timeline::before { left: 75px; }
+  .vz-timeline li::before { left: 55px; }
+  .vz-timeline div { padding-left: 12px; }
+  .vz-demand { --ph: 340px; }
+  .dm-pages { padding: var(--gap) 22px var(--gap) 12px; }
+  .dm-page { padding: 16px 14px 24px; }
+  .dm-firm { font-size: 16px; }
+  .dm-ready { font-size: 10px; padding: 3px 8px; }
+}

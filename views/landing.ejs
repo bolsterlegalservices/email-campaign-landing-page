@@ -1,0 +1,610 @@
+<%
+  const tel = 'tel:' + c.contact.phone.replace(/[^\d+]/g, '');
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const ICONS = {
+    firm: '<path d="M3 21h18M5 21V10m14 11V10M9.5 21v-7m5 7v-7M2 10l10-6 10 6"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    chip: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9m-3 3l3 3m-5-1l2 2"/>',
+    doc: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6m-6 4h6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    gavel: '<path d="M12 3v18m-5 0h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zm14 0l-3 6a3 3 0 0 0 6 0z"/>'
+  };
+  const icon = (name) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+%><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%
+    /* ---------- SEO ---------- */
+    const s = c.seo;
+    const canonical = siteUrl + '/';                 // never includes ?utm_… tracking, so email links count as one page
+    const ogImage = siteUrl + s.image;
+    const v = '?v=' + assetV;
+    const org = s.organization;
+    const ld = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': canonical + '#organization',
+          name: s.siteName,
+          legalName: org.legalName,
+          url: c.contact.mainSite,
+          logo: org.logo,
+          email: c.contact.email,
+          telephone: org.telephone,
+          address: Object.assign({ '@type': 'PostalAddress' }, org.address),
+          contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', telephone: org.telephone, email: c.contact.email, url: c.contact.contactPage }],
+          sameAs: [c.contact.mainSite]
+        },
+        {
+          '@type': 'WebSite',
+          '@id': canonical + '#website',
+          url: canonical,
+          name: s.siteName,
+          inLanguage: 'en',
+          publisher: { '@id': canonical + '#organization' }
+        },
+        {
+          '@type': 'WebPage',
+          '@id': canonical + '#webpage',
+          url: canonical,
+          name: s.title,
+          description: s.description,
+          inLanguage: 'en',
+          isPartOf: { '@id': canonical + '#website' },
+          about: { '@id': canonical + '#organization' },
+          primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: s.imageWidth, height: s.imageHeight }
+        },
+        {
+          '@type': 'ItemList',
+          '@id': canonical + '#services',
+          name: c.services.title.replace(/\*/g, ''),
+          itemListElement: c.services.items.map((it, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            item: {
+              '@type': 'Service',
+              name: it.title,
+              description: it.tagline,
+              serviceType: it.title,
+              url: canonical + '#' + slug(it.title),
+              provider: { '@id': canonical + '#organization' }
+            }
+          }))
+        }
+      ]
+    };
+  %>
+  <title><%= s.title %></title>
+  <meta name="description" content="<%= s.description %>">
+  <link rel="canonical" href="<%= canonical %>">
+  <meta name="robots" content="<%= noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1' %>">
+  <meta name="theme-color" content="<%= s.themeColor %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= s.siteName %>">
+  <meta property="og:locale" content="<%= s.locale %>">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:title" content="<%= s.title %>">
+  <meta property="og:description" content="<%= s.description %>">
+  <meta property="og:image" content="<%= ogImage %>">
+  <meta property="og:image:width" content="<%= s.imageWidth %>">
+  <meta property="og:image:height" content="<%= s.imageHeight %>">
+  <meta property="og:image:alt" content="<%= s.imageAlt %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= s.title %>">
+  <meta name="twitter:description" content="<%= s.description %>">
+  <meta name="twitter:image" content="<%= ogImage %>">
+  <meta name="twitter:image:alt" content="<%= s.imageAlt %>">
+  <link rel="icon" href="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png">
+  <link rel="apple-touch-icon" href="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png">
+  <script type="application/ld+json"><%- JSON.stringify(ld).replace(/</g, '\\u003c') %></script>
+  <script src="/js/motion-init.js<%= v %>"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://bolsterlegal.ai">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/landing.css<%= v %>">
+  <link rel="stylesheet" href="/css/motion.css<%= v %>">
+  <link rel="stylesheet" href="/css/visuals.css<%= v %>">
+  <link rel="stylesheet" href="/css/curves.css<%= v %>">
+  <link rel="stylesheet" href="/css/sections.css<%= v %>">
+  <link rel="stylesheet" href="/css/theme.css<%= v %>">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <span class="brand">
+        <img src="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png" alt="Bolster Legal.AI" width="184" height="40" fetchpriority="high">
+      </span>
+      <nav class="header-nav" aria-label="Main">
+        <% c.nav.forEach((n, k) => { %><a href="<%= n.href %>"<%- k === 0 ? ' class="is-active" aria-current="location"' : '' %>><%= n.label %></a><% }) %>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm" href="#request-demo"><%= c.headerCta %></a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" data-menu-btn>
+          <span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+      </div>
+      <span class="scroll-progress" aria-hidden="true"></span>
+    </div>
+    <%# Phones and tablets: the menu opens as a frosted panel under the header (theme.css, sections.js) %>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Main menu" data-menu>
+      <% c.nav.forEach((n) => { %><a href="<%= n.href %>"><%= n.label %></a><% }) %>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <canvas class="hero-planes" data-hero-planes aria-hidden="true"></canvas>
+      <div class="container">
+        <% const bw = c.hero.badge.split(' '); %>
+        <p class="hero-statement" data-word-rise>
+          <% bw.forEach((w, i) => { %><span class="sw<%= w === c.hero.badgeAccent ? ' sw-accent' : '' %>"><%= w %></span><%- i === c.hero.badgeBreakAfter ? '<br class="sw-br"> ' : (i < bw.length - 1 ? ' ' : '') %><% }) %>
+        </p>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-label" data-hero="1"><%= c.hero.label %></p>
+            <h1 id="hero-title" data-hero="2">
+              <span class="sr-only"><%= c.hero.lines.map((l) => l.lead + ' ' + l.accent).join(' ') %></span>
+              <span class="hero-rotator" aria-hidden="true">
+                <% c.hero.lines.forEach((l, i) => { %><span class="hero-line<%= i === 0 ? ' is-active' : '' %>"><%= l.lead %> <em><%= l.accent %></em></span><% }) %>
+              </span>
+            </h1>
+            <p class="hero-sub" data-hero="3"><%= c.hero.sub %></p>
+            <div class="hero-body" data-hero="3">
+              <p><%= c.hero.body[0] %></p>
+              <%# The rest of the copy sits behind "Read more" (shown in full without JavaScript) %>
+              <div class="hero-more" id="hero-more" data-more>
+                <% c.hero.body.slice(1).forEach((p) => { %><p><%= p %></p><% }) %>
+                <p class="hero-tagline"><%= c.hero.tagline %></p>
+              </div>
+              <button type="button" class="more-btn" data-more-btn aria-controls="hero-more" aria-expanded="true" hidden>Read more</button>
+            </div>
+            <div class="hero-actions" data-hero="4">
+              <a class="btn btn-light" href="<%= c.hero.primaryHref %>"><%= c.hero.primaryLabel %> <span aria-hidden="true">&rarr;</span></a>
+            </div>
+          </div>
+
+          <div class="hero-visual" data-hero="3">
+            <% const isteps = c.hero.intelligence.steps; %>
+            <%# One step at a time: the active step shows large, with a progress bar and dots (sections.js).
+                Without motion, all seven steps show as a plain list. %>
+            <div class="intel intel-one" data-intel-one>
+              <div class="intel-top">
+                <p class="intel-label"><%= c.hero.intelligence.label %></p>
+                <span class="intel-mark" aria-hidden="true"><img src="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png" alt="" width="40" height="40"></span>
+              </div>
+              <p class="intel-count" aria-hidden="true">Step <span data-intel-n>01</span> of <%= pad(isteps.length) %></p>
+              <ol class="intel-steps">
+                <% isteps.forEach((s, i) => { %><li class="<%= i === 0 ? 'is-current' : '' %>"><span class="intel-num"><%= pad(i + 1) %></span><span class="intel-text"><%= s %></span></li><% }) %>
+              </ol>
+              <div class="intel-bar" aria-hidden="true"><i data-intel-bar></i></div>
+              <div class="intel-dots" aria-label="Choose a step">
+                <% isteps.forEach((s, i) => { %><button type="button" data-intel-dot="<%= i %>" aria-label="Step <%= i + 1 %>: <%= s %>"<%= i === 0 ? ' aria-current=true' : '' %>></button><% }) %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRUST + NUMBERS ============ -->
+    <section class="section trust" aria-labelledby="trust-title">
+      <div class="container">
+        <h2 id="trust-title" class="trust-title" data-reveal><%= c.trust.title %></h2>
+        <%# Ring row: each stat has its own ring that fills (and its number counts up) when scrolled into view %>
+        <svg class="ring-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E1402F"/><stop offset=".55" stop-color="#CA142E"/><stop offset="1" stop-color="#900C24"/></linearGradient></defs></svg>
+        <ul class="ring-row" data-vz data-stagger>
+          <% c.trust.items.forEach((s) => { %>
+          <li class="ring-item">
+            <div class="ring-sm" data-ring="<%= s.fill %>" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <circle class="ring-track" cx="60" cy="60" r="54"/>
+                <circle class="ring-fill" cx="60" cy="60" r="54" pathLength="100"/>
+              </svg>
+              <p class="ring-sm-val"><span><% if (s.count) { %><strong data-count-to="<%= s.count %>" data-count-ms="1400"><%= fmt(s.count) %></strong><%= s.unit %><% } else { %><%= s.center %><% } %></span></p>
+            </div>
+            <p class="sr-only"><%= s.count ? fmt(s.count) + s.unit : s.center %></p>
+            <%# an empty line keeps all four labels on the same baseline %>
+            <p class="ring-word"<%- s.word ? '' : ' aria-hidden="true"' %>><%- s.word ? s.word.replace(/&/g, '&amp;') : '&nbsp;' %></p>
+            <p class="ring-label"><%= s.label %></p>
+          </li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ OUR TOP FEATURES ============ -->
+    <section class="section services" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <div class="tfe-head" data-reveal>
+          <h2 id="services-title" class="display"><%- rich(c.services.title) %></h2>
+          <p><%= c.services.body %></p>
+        </div>
+
+        <%# Desktop: the menu is a sticky table of contents beside the chapters.
+            Tablets and phones: it stays a horizontal bar above them. %>
+        <div class="tfe-layout">
+        <div class="tfe-bar" data-tfe-bar>
+          <nav class="tfe-tabs" aria-label="Features">
+            <%# One icon per process, in menu order; each has its own motion in theme.css. %>
+            <% const tfeIcons = [
+                 '<path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="ico-mv" d="M12 10.5v5M9.5 13l2.5 2.5 2.5-2.5"/>',
+                 '<path d="M14 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path class="ico-mv" d="M2 14h9M8 11l3 3-3 3"/>',
+                 '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path class="ico-mv" d="M8.5 12.5h7M8.5 16h4.5"/>',
+                 '<path d="M14 20h6"/><g class="ico-mv"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></g>',
+                 '<path d="M12 4v16M8 20h8"/><g class="ico-mv"><path d="M5 8h14"/><path d="M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/></g>'
+               ]; %>
+            <% c.services.items.forEach((s, i) => { %>
+            <a href="#<%= slug(s.title) %>" data-tfe-tab="<%= slug(s.title) %>"<%= i === 0 ? ' class=is-active aria-current=true' : '' %>><span class="tfe-num"><%= pad(i + 1) %></span><span class="tfe-ico tfe-ico-<%= (i % tfeIcons.length) + 1 %>" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><%- tfeIcons[i % tfeIcons.length] %></svg></span><span class="tfe-label"><%= s.title %></span></a>
+            <% }) %>
+          </nav>
+          <div class="tfe-view" role="group" aria-label="View">
+            <span>View</span>
+            <button type="button" class="is-active" data-tfe-dest="overview">Overview</button>
+            <button type="button" data-tfe-dest="features">Key Features</button>
+          </div>
+        </div>
+
+        <div class="tfe-main">
+        <% const vz = c.services.visuals || {};
+           const vzLabels = {
+             intake: 'Illustration: an intake email with five attachments turns into a case file; each attachment is identified, renamed and filed into Liability, Medical or Billing, with two deadlines flagged (sample case)',
+             chronology: 'Illustration: medical records condensed into a chronological medical summary with source page references (sample case)',
+             rfr: 'Illustration: providers found in the case documents move from Identified to Requested to Received, with three of four records received and one follow-up queued (sample case)',
+             demand: 'Illustration: a drafted demand letter on firm letterhead scrolls from page 1 to page 12, through the facts, injuries and treatment with cited exhibits, and stops at the signature block awaiting attorney signature (sample case)'
+           };
+           c.services.items.forEach((s, i) => {
+             const id = slug(s.title);
+             const hasVisual = s.visual && vz[s.visual]; %>
+        <article class="tfe-chapter<%= hasVisual ? ' has-visual' : '' %>" id="<%= id %>" data-tfe-chapter="<%= id %>" aria-labelledby="<%= id %>-title">
+          <div class="tfe-overview" id="<%= id %>-overview" data-reveal>
+            <div class="tfe-intro">
+              <h3 id="<%= id %>-title"><%= s.title %></h3>
+              <p class="tfe-tagline"><%= s.tagline %></p>
+              <% if (hasVisual) { %><div class="tfe-desc"><% s.description.forEach((d) => { %><p><%= d %></p><% }) %></div><% } %>
+              <a class="link-arrow" href="#request-demo" data-service="<%= id %>"><%= c.hero.ctaLabel %></a>
+            </div>
+            <% if (hasVisual) { %>
+            <div class="service-visual" role="img" aria-label="<%= vzLabels[s.visual] %>">
+              <%- include('partials/visual-' + s.visual, { v: vz[s.visual], ch: vz[s.visual], sample: vz.sampleLabel }) %>
+            </div>
+            <% } else { %>
+            <div class="tfe-desc"><% s.description.forEach((d) => { %><p><%= d %></p><% }) %></div>
+            <% } %>
+          </div>
+
+          <% if (s.types) { %>
+          <div class="tfe-types" data-reveal>
+            <h4><%= s.types.title %></h4>
+            <% if (s.types.intro) { %><p><%= s.types.intro %></p><% } %>
+            <ul class="type-chips">
+              <% s.types.items.forEach((t) => { %><li><%= t %></li><% }) %>
+            </ul>
+          </div>
+          <% } %>
+
+          <div class="tfe-features" id="<%= id %>-features">
+            <h4 data-reveal><%= s.featuresTitle %></h4>
+            <ol class="tfe-grid" data-stagger>
+              <% s.features.forEach((f, j) => { %>
+              <li class="tfe-card">
+                <span class="tfe-card-num"><%= pad(j + 1) %></span>
+                <div>
+                  <% if (f.title) { %><h5><%= f.title %></h5><% } %>
+                  <p><%= f.text %></p>
+                  <% if (f.points) { %><ul><% f.points.forEach((pt) => { %><li><%= pt %></li><% }) %></ul><% } %>
+                </div>
+              </li>
+              <% }) %>
+            </ol>
+          </div>
+        </article>
+        <% }) %>
+        </div>
+        </div>
+      </div>
+
+      <%# Phones and tablets: a floating dock at the bottom replaces the top tab bar while this section is on screen %>
+      <% const firstSvc = c.services.items[0]; %>
+      <div class="tfe-dock" data-tfe-dock role="navigation" aria-label="Features">
+        <span class="tfe-dock-n"><span data-dock-n>01</span>/<%= pad(c.services.items.length) %></span>
+        <a class="tfe-dock-title" href="#<%= slug(firstSvc.title) %>" data-dock-title><%= firstSvc.title %></a>
+        <button type="button" class="tfe-dock-btn" data-dock-step="-1" aria-label="Previous feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="tfe-dock-btn" data-dock-step="1" aria-label="Next feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- ============ CONFIDENTIALITY + ESCALATION ============ -->
+    <section class="section security" id="security" aria-labelledby="security-title">
+      <div class="container">
+        <h2 id="security-title" class="display sec-title" data-reveal><%- rich(c.security.title) %></h2>
+
+        <% const sc = c.security.card; const half = Math.ceil(c.security.items.length / 2); %>
+        <%# Plays once in view: points fade in, checklist ticks, the role switches, the review line fills (theme.css). %>
+        <div class="sec-layout" data-vz data-sec-play>
+          <ul class="sec-col sec-col-left">
+            <% c.security.items.slice(0, half).forEach((s) => { %>
+            <li><span class="sec-icon"><%- icon(s.icon) %></span><div><h3><%= s.title %></h3><p><%= s.text %></p></div></li>
+            <% }) %>
+          </ul>
+
+          <div class="sec-card" data-reveal="scale" data-role-card data-role="<%= slug(sc.roles[0]) %>">
+            <div class="sec-card-head">
+              <span class="sec-card-icon"><%- icon('doc') %></span>
+              <div>
+                <p class="sec-card-doc"><%= sc.doc %></p>
+                <span class="sec-card-tag"><%- icon('lock') %><%= sc.tag %></span>
+              </div>
+            </div>
+            <div class="sec-roles" role="group" aria-label="<%= sc.viewAs %>">
+              <span><%= sc.viewAs %></span>
+              <% sc.roles.forEach((r, i) => { %><button type="button" data-role-btn="<%= slug(r) %>" aria-pressed="<%= i === 0 %>"><%= r %></button><% }) %>
+            </div>
+            <div class="sec-check">
+              <p class="sec-check-title"><%= sc.checklistTitle %></p>
+              <ul>
+                <% sc.checklist.forEach((item) => { %>
+                <li class="<%= item.restricted ? 'is-restricted' : '' %>">
+                  <span class="tick" aria-hidden="true"></span>
+                  <span class="sec-check-text"><%= item.text %></span>
+                  <% if (item.restricted) { %><span class="sec-locked"><%- icon('lock') %><%= sc.locked %></span><% } %>
+                </li>
+                <% }) %>
+              </ul>
+            </div>
+            <ol class="sec-flow">
+              <% sc.flow.forEach((f) => { %><li><span class="dot" aria-hidden="true"></span><%= f[0] %><br><%= f[1] %></li><% }) %>
+            </ol>
+            <p class="sec-badge"><span class="tick" aria-hidden="true"></span><%= sc.badge %></p>
+          </div>
+
+          <ul class="sec-col sec-col-right">
+            <% c.security.items.slice(half).forEach((s) => { %>
+            <li><span class="sec-icon"><%- icon(s.icon) %></span><div><h3><%= s.title %></h3><p><%= s.text %></p></div></li>
+            <% }) %>
+          </ul>
+        </div>
+
+        <% const es = c.escalation; const m = es.mock; %>
+        <div class="esc" id="how-it-works" aria-labelledby="esc-title" data-reveal>
+          <div class="esc-mock" data-vz aria-hidden="true">
+            <div class="esc-mock-head">
+              <span class="sec-card-icon"><%- icon('doc') %></span>
+              <div><p class="esc-mock-title"><%= m.title %></p><p class="esc-mock-meta"><%= m.meta %></p></div>
+            </div>
+            <dl class="esc-fields">
+              <% m.fields.forEach((f) => { %><div><dt><%= f %></dt><dd><span class="bar"></span></dd></div><% }) %>
+              <div class="esc-date"><dt><%= m.dateLabel %></dt><dd><span class="chip-date"><%= m.dates[0] %></span> <%= m.vs %> <span class="chip-date is-conflict"><%= m.dates[1] %></span></dd></div>
+            </dl>
+            <ul class="esc-status">
+              <% m.status.forEach((st) => { %><li><span class="dot"></span><span><%= st.text %></span><em><%= st.who %></em></li><% }) %>
+            </ul>
+            <p class="esc-state"><span class="s1"><%= m.states[0] %></span><span class="s2"><%= m.states[1] %></span></p>
+          </div>
+          <div class="esc-body">
+            <p class="esc-label" id="esc-title"><%= es.title %></p>
+            <ol class="esc-steps" data-stagger>
+              <% es.items.forEach((s, i) => { %>
+              <li><span class="esc-num"><%= pad(i + 1) %></span><div><h3><%= s.title %></h3><p><%= s.text %></p></div></li>
+              <% }) %>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FIRM SIZES ============ -->
+    <section class="section firms" aria-labelledby="firms-title">
+      <div class="container">
+        <div class="center-head" data-reveal>
+          <h2 id="firms-title" class="display"><%- rich(c.firms.title) %></h2>
+          <p><%= c.firms.body %></p>
+        </div>
+        <div class="firm-grid" data-stagger>
+          <% c.firms.items.forEach((f) => { %>
+          <figure class="firm">
+            <div class="firm-lift">
+              <div class="firm-media"><img src="<%= f.image %>" alt="<%= f.alt %>" width="650" height="488" loading="lazy" decoding="async"></div>
+              <figcaption><h3><%= f.title %></h3></figcaption>
+            </div>
+          </figure>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS ============ -->
+    <section class="section products" id="products" aria-labelledby="products-title">
+      <div class="container">
+        <div class="center-head" data-reveal>
+          <h2 id="products-title" class="display"><%- rich(c.products.title) %></h2>
+          <p>&ldquo;<%= c.products.body %></p>
+        </div>
+
+        <ol class="product-grid" data-stagger>
+          <% c.products.items.forEach((p, i) => { %>
+          <li class="product">
+            <span class="product-node" aria-hidden="true"><%= pad(i + 1) %></span>
+            <div class="product-card">
+              <h3><%= p.title %></h3>
+              <p class="product-tag"><%= p.tagline %></p>
+              <% if (p.text) { %><p class="product-text"><%= p.text %></p><% } %>
+              <ul class="product-points">
+                <% p.points.forEach((pt) => { %><li><%= pt %></li><% }) %>
+              </ul>
+              <a class="btn btn-primary product-cta" href="#request-demo"><%= p.ctaLabel %></a>
+            </div>
+          </li>
+          <% }) %>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT / REQUEST A DEMO ============ -->
+    <section class="section demo" id="request-demo" aria-labelledby="demo-title">
+      <div class="container demo-grid">
+        <div class="demo-copy">
+          <div data-reveal>
+            <p class="eyebrow"><%= c.demo.eyebrow %></p>
+            <h2 id="demo-title" class="display"><%- rich(c.demo.title) %></h2>
+          </div>
+
+          <div class="contact-block" data-reveal data-delay="150">
+            <p class="contact-label"><%= c.demo.contactLabel %></p>
+            <a href="<%= tel %>"><%= c.contact.phone %></a>
+            <a href="mailto:<%= c.contact.email %>"><%= c.contact.email %></a>
+            <p class="contact-address"><%= c.contact.address %></p>
+            <a class="contact-more" href="<%= c.contact.contactPage %>"><%= c.demo.contactLink %></a>
+          </div>
+        </div>
+
+        <div class="form-card" data-reveal="scale" data-delay="100">
+          <form id="demo-form" class="demo-form" action="/api/leads" method="post" novalidate>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="first-name">First name</label>
+                <input id="first-name" name="first_name" type="text" autocomplete="given-name" maxlength="80" required>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="last-name">Last name</label>
+                <input id="last-name" name="last_name" type="text" autocomplete="family-name" maxlength="80" required>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="firm">Law firm name</label>
+                <input id="firm" name="firm_name" type="text" autocomplete="organization" maxlength="160" required>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="firm-size">Firm size</label>
+                <select id="firm-size" name="firm_size" required>
+                  <option value="">Select firm size</option>
+                  <% c.demo.firmSizes.forEach((s) => { %><option><%= s %></option><% }) %>
+                </select>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <fieldset class="field interests">
+              <legend>Features <span class="optional">(optional)</span></legend>
+              <div class="chips">
+                <% c.services.items.forEach((s) => { %>
+                <label class="chip"><input type="checkbox" name="interests" value="<%= s.title %>" data-key="<%= slug(s.title) %>"><span><%= s.title %></span></label>
+                <% }) %>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="message">Message <span class="optional">(optional)</span></label>
+              <textarea id="message" name="message" rows="3" maxlength="3000"></textarea>
+            </div>
+
+            <!-- Campaign tracking (filled automatically from the URL) -->
+            <input type="hidden" name="utm_source">
+            <input type="hidden" name="utm_medium">
+            <input type="hidden" name="utm_campaign">
+            <input type="hidden" name="utm_content">
+            <input type="hidden" name="utm_term">
+            <input type="hidden" name="landing_page">
+            <input type="hidden" name="referrer">
+
+            <!-- Spam honeypot: leave empty -->
+            <div class="hp" aria-hidden="true">
+              <label for="company-website">Company website</label>
+              <input id="company-website" name="company_website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="field consent">
+              <label class="check">
+                <input type="checkbox" name="consent" value="yes" required>
+                <span><%= c.demo.consentText %></span>
+              </label>
+              <span class="field-error" aria-live="polite"></span>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit" data-label="<%= c.demo.submitLabel %>"><%= c.demo.submitLabel %></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="form-success" id="form-success" hidden tabindex="-1">
+            <span class="success-mark" aria-hidden="true"></span>
+            <h3><%= c.demo.successTitle %></h3>
+            <p><%= c.demo.successBody %> If you need us sooner, call <a href="<%= tel %>"><%= c.contact.phone %></a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-grid footer-grid-4" data-stagger>
+      <div class="footer-brand">
+        <img src="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png" alt="Bolster Legal.AI" width="160" height="35" loading="lazy" decoding="async">
+        <p><%= c.footer.blurb %></p>
+      </div>
+      <div>
+        <p class="footer-label">Quick Links</p>
+        <ul>
+          <% c.footer.quickLinks.forEach((l) => { %><li><a href="<%= l.href %>"><%= l.label %></a></li><% }) %>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-label">Explore</p>
+        <ul>
+          <% c.footer.explore.forEach((l) => { %><li><a href="<%= l.href %>"><%= l.label %></a></li><% }) %>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-label">Get in Touch</p>
+        <ul class="footer-contact">
+          <li><span class="footer-k">Location</span><%= c.contact.address %></li>
+          <li><span class="footer-k">Phone</span><a href="<%= tel %>"><%= c.contact.phone %></a></li>
+          <li><span class="footer-k">Email</span><a href="mailto:<%= c.contact.email %>"><%= c.contact.email %></a></li>
+        </ul>
+        <a class="btn btn-sm footer-btn" href="<%= c.contact.contactPage %>"><%= c.demo.contactLink %></a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <%= new Date().getFullYear() %> Bolster AI. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/landing.js<%= v %>"></script>
+  <script src="/js/motion.js<%= v %>"></script>
+  <script src="/js/sections.js<%= v %>"></script>
+</body>
+</html>

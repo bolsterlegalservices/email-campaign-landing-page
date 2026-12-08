@@ -1,0 +1,60 @@
+<%
+  /* Intake email -> case file, in one card. The inbox header swaps to the case file,
+     each attachment is identified, slides into its folder and takes its new name.
+     Expects `v` (c.services.visuals.intake) and `sample`. Base markup is the finished state. */
+  // Case-file layout: every folder heading and file takes one slot, in order.
+  const slots = [];
+  v.groups.forEach((g) => {
+    slots.push({ head: g.name });
+    g.files.forEach((f) => slots.push({ file: f }));
+  });
+  const fileAt = (from) => slots.findIndex((s) => s.file && s.file.from === from);
+  const total = Math.max(slots.length, v.attachments.length);
+%>
+<div class="vz vz-intake" data-vz>
+  <div class="vz-card ix-card">
+    <div class="inbox-bar ix-bar">
+      <span class="ix-swap">
+        <span class="ix-before" aria-hidden="true"><span class="inbox-title">Inbox</span></span>
+        <span class="ix-after"><span class="cf-tab">Case File</span> <strong><%= v.caseTitle %></strong></span>
+      </span>
+      <span class="inbox-meta"><%= v.inbox %></span>
+    </div>
+
+    <div class="ix-mail">
+      <span class="mail-dot"></span>
+      <div class="mail-body">
+        <div class="mail-top"><strong><%= v.from %></strong><time><%= v.time %></time></div>
+        <p class="mail-subject"><%= v.subject %> <span class="vz-sample"><%= sample %></span></p>
+      </div>
+    </div>
+
+    <div class="ix-list ix-h-<%= total %>">
+      <div class="ix-heads">
+        <% slots.forEach((s, k) => { if (s.head) { %><span class="ix-head yb-<%= k %>"><%= s.head %></span><% } }) %>
+      </div>
+      <ul class="ix-rows">
+        <% v.attachments.forEach((a, i) => {
+             const k = fileAt(a);
+             const f = k >= 0 ? slots[k].file : { name: a, type: '' }; %>
+        <li class="ix-row ya-<%= i %> yb-<%= k >= 0 ? k : i %>">
+          <span class="ix-icon"></span>
+          <span class="ix-name">
+            <span class="ix-old" aria-hidden="true"><%= a %></span>
+            <span class="ix-new"><%= f.name %></span>
+          </span>
+          <span class="ix-type">
+            <span class="ix-sk" aria-hidden="true"><%= v.identifying %></span>
+            <span class="ix-label"><%= f.type %></span>
+          </span>
+        </li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <div class="cf-foot ix-foot">
+      <span class="cf-badge cf-ok"><%= v.badgeOk %></span>
+      <span class="cf-badge cf-flag"><%= v.badgeFlag %></span>
+    </div>
+  </div>
+</div>

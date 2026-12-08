@@ -559,7 +559,12 @@
           </form>
 
           <div class="form-success" id="form-success" hidden tabindex="-1">
-            <span class="success-mark" aria-hidden="true"></span>
+            <%# Sent: a paper plane flies off along a dashed trail, then the tick draws in (motion.css) %>
+            <div class="success-send" aria-hidden="true">
+              <svg class="success-trail" viewBox="0 0 330 80" focusable="false"><path d="M22 80 C 100 78, 200 50, 330 4"/></svg>
+              <span class="success-plane"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11l18-7-6 17-3.5-7.5z"/><path d="M11.5 13.5L21 4"/></svg></span>
+              <span class="success-mark"><svg viewBox="0 0 24 24" focusable="false"><path class="success-tick" d="M6 12.5l4 4 8-9"/></svg></span>
+            </div>
             <h3><%= c.demo.successTitle %></h3>
             <p><%= c.demo.successBody %> If you need us sooner, call <a href="<%= tel %>"><%= c.contact.phone %></a>.</p>
           </div>

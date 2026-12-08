@@ -43,6 +43,19 @@ Their styles are in `public/css/visuals.css`. They play once when scrolled into 
 4. Keep `DATA_DIR` on persistent storage so `leads.csv` survives restarts.
 5. Serve it over HTTPS, for example on `campaign.bolsterlegal.ai`.
 
+## Google Sheets
+
+Each "Get Started" request can also be added as a row in a Google Sheet. It is still saved to `leads.csv` as well.
+
+1. Open the Sheet, then **Extensions → Apps Script**.
+2. Delete what is in `Code.gs`, paste in all of `google-sheets/apps-script.gs`, and save.
+3. Pick a long random secret (for example from a password manager). In Apps Script open **Project Settings → Script properties → Add script property**: name `SECRET`, value your secret.
+4. **Deploy → New deployment**, type **Web app**. Set *Execute as* **Me** and *Who has access* **Anyone**, then **Deploy** and allow access when Google asks. Copy the **Web app URL** (it ends in `/exec`).
+5. In `.env` set `GOOGLE_SHEETS_WEBHOOK_URL` to that URL and `GOOGLE_SHEETS_SECRET` to the same secret, then restart the server. It prints "Demo requests are also sent to the Google Sheet."
+6. Send a test request from the form. A header row is added the first time, then one row per request on the first tab.
+
+The secret stops anyone else who finds the URL from adding rows. If you change the script later, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same. If a row cannot be added, the visitor still sees "Thank you" and the error is printed in the server log.
+
 ## SEO
 
 What the page already does:

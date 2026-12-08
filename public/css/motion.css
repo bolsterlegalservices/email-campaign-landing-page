@@ -241,18 +241,46 @@ html.motion { scroll-behavior: smooth; }
 .check:active input { transform: scale(0.9); }
 
 /* Success state */
+/* Base is the finished state (tick shown, plane and trail hidden); the
+   "paper plane sends, then tick" sequence plays only under .motion. */
+.success-send { position: relative; width: 44px; height: 44px; margin-bottom: 20px; }
 .success-mark {
-  display: block; position: relative; width: 44px; height: 44px; margin-bottom: 20px;
+  display: grid; place-items: center; width: 44px; height: 44px;
   border-radius: 50%; background: var(--burgundy-900);
 }
-.success-mark::after {
-  content: ""; position: absolute; left: 14px; top: 14px;
-  width: 16px; height: 9px;
-  border-left: 2px solid var(--accent-soft); border-bottom: 2px solid var(--accent-soft);
-  transform: rotate(-45deg);
+.success-mark svg { width: 22px; height: 22px; overflow: visible; }
+.success-tick {
+  fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 24; stroke-dashoffset: 0;
 }
-.motion .form-success:not([hidden]) { animation: rise 600ms var(--ease-out) both; }
-.motion .form-success:not([hidden]) .success-mark { animation: pop 450ms var(--ease-out) 120ms both; }
+.success-plane, .success-trail { position: absolute; opacity: 0; pointer-events: none; }
+/* the plane rides the same curve as the trail (trail coords shifted up 58px) */
+.success-plane {
+  left: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center;
+  offset-path: path("M22 22 C 100 20, 200 -8, 330 -54"); offset-anchor: 50% 50%; offset-rotate: auto 21deg;
+}
+.success-plane svg { width: 24px; height: 24px; fill: none; stroke: var(--burgundy-900); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.success-trail { left: 0; top: -58px; width: 330px; height: 80px; overflow: visible; }
+.success-trail path { fill: none; stroke: rgba(202, 20, 46, 0.42); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 4 6; }
+
+@keyframes success-fly {
+  0%   { opacity: 1; offset-distance: 0%; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; offset-distance: 100%; }
+}
+@keyframes success-trail { from { clip-path: inset(0 calc(100% - 22px) 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes success-trail-out { to { opacity: 0; } }
+@keyframes success-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+.motion .form-success:not([hidden]) .success-plane { animation: success-fly 1s cubic-bezier(.5, 0, .75, 0) 150ms both; }
+.motion .form-success:not([hidden]) .success-trail {
+  opacity: 1;
+  animation: success-trail 1s cubic-bezier(.5, 0, .75, 0) 150ms both, success-trail-out .5s ease 1.15s forwards;
+}
+.motion .form-success:not([hidden]) .success-mark { animation: pop 500ms var(--ease-out) 1.05s both; }
+.motion .form-success:not([hidden]) .success-tick { animation: success-draw 450ms cubic-bezier(.65, 0, .35, 1) 1.4s both; }
+.motion .form-success:not([hidden]) h3 { animation: rise 550ms var(--ease-out) 1.35s both; }
+.motion .form-success:not([hidden]) p { animation: rise 550ms var(--ease-out) 1.5s both; }
 
 /* =========================================================
    Reduced motion: remove movement, keep state changes

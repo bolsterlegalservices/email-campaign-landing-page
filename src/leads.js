@@ -22,8 +22,8 @@ function saveLead(lead) {
   if (!fs.existsSync(FILE)) {
     fs.writeFileSync(FILE, "﻿" + COLUMNS.join(",") + "\r\n", "utf8");
   }
-  const row = { ...lead, received_at: new Date().toISOString() };
+  const row = { ...lead, received_at: lead.received_at || new Date().toISOString() };
   fs.appendFileSync(FILE, COLUMNS.map((c) => cell(row[c])).join(",") + "\r\n", "utf8");
 }
 
-module.exports = { saveLead, LEADS_FILE: FILE };
+module.exports = { saveLead, LEADS_FILE: FILE, COLUMNS };

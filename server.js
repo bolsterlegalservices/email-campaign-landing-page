@@ -88,4 +88,7 @@ app.listen(port, host, () => {
   if (!mailer.enabled()) {
     console.log("Email alerts are off. Set SMTP_HOST and NOTIFY_EMAIL in .env to email each request to your team.");
   }
+  console.log(require("./src/sheets").enabled()
+    ? "Demo requests are also sent to the Google Sheet."
+    : "Google Sheet is off. Set GOOGLE_SHEETS_WEBHOOK_URL and GOOGLE_SHEETS_SECRET in .env (see README).");
 });

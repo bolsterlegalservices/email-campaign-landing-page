@@ -4,6 +4,7 @@ const { CONTENT } = require("../content");
 const { saveLead } = require("../leads");
 const { rateLimit } = require("../security");
 const mailer = require("../mailer");
+const sheets = require("../sheets");
 
 const router = express.Router();
 
@@ -95,12 +96,25 @@ router.post(
     }
 
     lead.ip = req.ip || "";
+    lead.received_at = new Date().toISOString();
 
+    let savedToFile = true;
     try {
       saveLead(lead);
     } catch (err) {
+      savedToFile = false;
       console.error("[leads] Failed to save lead:", err.message);
-      if (!mailer.enabled()) {
+    }
+
+    // Google Sheet: normally sent in the background. If the file save failed,
+    // wait for the Sheet so the request is not lost without anyone knowing.
+    const toSheet = sheets.sendLead(lead).then(
+      () => true,
+      (err) => { console.error("[sheets] Failed to add lead to Google Sheet:", err.message); return false; }
+    );
+    if (!savedToFile) {
+      const savedToSheet = sheets.enabled() && (await toSheet);
+      if (!savedToSheet && !mailer.enabled()) {
         return res.status(500).json({ ok: false, error: "We couldn't save your request. Please call us instead." });
       }
     }

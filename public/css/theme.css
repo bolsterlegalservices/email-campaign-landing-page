@@ -493,7 +493,7 @@ em, .display em, h1 em, h2 em {
 .chip input:checked + span { background: var(--grad); color: #fff; box-shadow: var(--shadow-glow); }
 .check input { accent-color: #CA142E; }
 .contact-block a { color: var(--ink); }
-.contact-block a:hover, .contact-block a.contact-more { color: var(--burgundy-900); }
+.contact-block a:hover { color: var(--burgundy-900); }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--cream-alt); }

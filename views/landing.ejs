@@ -129,9 +129,9 @@
   <!-- ============ HEADER ============ -->
   <header class="site-header">
     <div class="container header-inner">
-      <span class="brand">
+      <a class="brand" href="/#top" aria-label="Bolster Legal.AI home">
         <img src="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png" alt="Bolster Legal.AI" width="184" height="40" fetchpriority="high">
-      </span>
+      </a>
       <nav class="header-nav" aria-label="Main">
         <% c.nav.forEach((n, k) => { %><a href="<%= n.href %>"<%- k === 0 ? ' class="is-active" aria-current="location"' : '' %>><%= n.label %></a><% }) %>
       </nav>
@@ -474,7 +474,6 @@
             <a href="<%= tel %>"><%= c.contact.phone %></a>
             <a href="mailto:<%= c.contact.email %>"><%= c.contact.email %></a>
             <p class="contact-address"><%= c.contact.address %></p>
-            <a class="contact-more" href="<%= c.contact.contactPage %>"><%= c.demo.contactLink %></a>
           </div>
         </div>
 
@@ -584,7 +583,7 @@
   <footer class="site-footer">
     <div class="container footer-grid" data-stagger>
       <div class="footer-brand">
-        <img src="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png" alt="Bolster Legal.AI" width="160" height="35" loading="lazy" decoding="async">
+        <a class="footer-logo" href="/#top" aria-label="Bolster Legal.AI home"><img src="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png" alt="Bolster Legal.AI" width="160" height="35" loading="lazy" decoding="async"></a>
         <p><%= c.footer.blurb %></p>
       </div>
       <div>

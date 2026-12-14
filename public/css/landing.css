@@ -249,7 +249,6 @@ em { font-style: italic; }
 .demo-copy { position: sticky; top: 112px; }
 .contact-block { margin-top: 40px; display: flex; flex-direction: column; gap: 6px; }
 .contact-address { color: var(--ink-soft); font-size: 16px; margin-top: 6px; max-width: 360px; }
-.contact-block a.contact-more { font-size: 16px; margin-top: 10px; color: var(--accent); }
 .contact-label { font-size: 15px; font-weight: 500; color: var(--ink-mute); margin-bottom: 4px; }
 .contact-block a { font-size: 20px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; color: var(--burgundy-900); }
 .contact-block a:hover { color: var(--accent); }
@@ -337,6 +336,7 @@ em { font-style: italic; }
 .site-footer { background: var(--cream-alt); border-top: 1px solid var(--line); padding: 64px 0 0; font-size: 15px; }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: 48px; padding-bottom: 48px; }
 .footer-brand img { width: 160px; margin-bottom: 18px; }
+.footer-logo { display: block; width: fit-content; } /* link only as wide as the logo; layout unchanged */
 .footer-brand p { color: var(--ink-soft); max-width: 380px; }
 .footer-label { font-size: 15px; font-weight: 500; color: var(--ink-mute); margin-bottom: 14px; }
 .site-footer li { margin-bottom: 10px; color: var(--ink-soft); overflow-wrap: anywhere; }

@@ -332,6 +332,117 @@
     });
   }
 
+  /* ---------- Header menu: highlight the section in view ----------
+     The active item is the last menu section whose top has passed a line just
+     below the sticky header (at least 40% down the screen, so a section takes
+     over once it fills most of the view). Sections between menu items (e.g.
+     Confidentiality after Features) keep the previous item lit. Exactly one item
+     is active at a time. After an in-page click to a menu section, that item is
+     lit at once and held until the scroll settles, so items passed on the way
+     do not flash; then it follows the scroll position again. */
+  (function () {
+    var links = [].slice.call(document.querySelectorAll('.header-nav a[href^="#"], .mobile-menu a[href^="#"]'));
+    var ids = [];
+    links.forEach(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      if (id && ids.indexOf(id) < 0 && document.getElementById(id)) ids.push(id);
+    });
+    if (!ids.length) return;
+    var sections = ids.map(function (id) { return document.getElementById(id); });
+    var current = null, held = false, moved = false, holdTimer = 0, maxTimer = 0, ticking = false;
+    var heldSection = null;
+
+    function setActive(id) {
+      if (id === current) return;
+      current = id;
+      links.forEach(function (a) {
+        var on = a.getAttribute("href") === "#" + id;
+        if (a.closest(".header-nav")) a.classList.toggle("is-active", on);
+        if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      });
+    }
+    function update() {
+      ticking = false;
+      if (held) return;
+      var pad = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0; // sticky header + gap
+      var line = Math.max(pad + 2, window.innerHeight * 0.4);
+      var id = ids[0];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= line) id = ids[i];
+      }
+      setActive(id);
+    }
+    function schedule() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+    function release() {
+      if (!held) return;
+      held = false;
+      window.clearTimeout(holdTimer); window.clearTimeout(maxTimer);
+      update();
+    }
+    // The page has scrolled as far as it will towards the held section.
+    function arrived() {
+      if (!heldSection) return true;
+      var pad = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      var top = heldSection.getBoundingClientRect().top;
+      var maxY = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.abs(top - pad) < 4 || (top > pad && window.scrollY >= maxY - 2) || (top < pad && window.scrollY <= 0);
+    }
+    // A pause in scrolling only ends the hold once the page has arrived; else wait again.
+    function hold(ms) {
+      window.clearTimeout(holdTimer);
+      holdTimer = window.setTimeout(function () { if (arrived()) release(); else hold(ms); }, ms);
+    }
+
+    window.addEventListener("scroll", function () {
+      if (held) { moved = true; hold(400); } // fallback for browsers without scrollend
+      schedule();
+    }, { passive: true });
+    // The click's scroll has finished (ignore a late scrollend from a scroll before the click).
+    window.addEventListener("scrollend", function () { if (moved && arrived()) release(); });
+    // The user takes over the scroll: follow the position again straight away.
+    ["wheel", "touchstart", "keydown"].forEach(function (t) {
+      window.addEventListener(t, release, { passive: true });
+    });
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("load", schedule);
+    window.addEventListener("hashchange", schedule);
+
+    // Any same-page link to a menu section: header menu, footer Quick Links, logos ("#id" or "/#id").
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var href = a.getAttribute("href"), k = href.indexOf("#");
+      if (k < 0 || (k > 0 && href.slice(0, k) !== window.location.pathname)) return;
+      var id = href.slice(k + 1);
+      if (ids.indexOf(id) < 0) return;
+      setActive(id);
+      held = true;
+      moved = false;
+      heldSection = sections[ids.indexOf(id)];
+      hold(600); // if the page does not need to scroll at all
+      window.clearTimeout(maxTimer);
+      maxTimer = window.setTimeout(release, 5000); // never hold longer than this (long scrolls can take ~3s)
+    });
+
+    update();
+  })();
+
+  /* ---------- Footer Quick Links and both logos ("/#section") ----------
+     From another page they open the Home page at the section. On the Home page
+     itself, scroll in place instead of reloading, so a query string (e.g. UTM
+     tags) is kept. scroll-padding-top keeps the heading clear of the header. */
+  document.querySelectorAll('.site-footer a[href^="/#"], .site-header a.brand[href^="/#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (window.location.pathname !== "/" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var id = a.getAttribute("href").slice(2);
+      var target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      if (window.location.hash !== "#" + id) window.history.pushState(null, "", "#" + id);
+      target.scrollIntoView({ behavior: motionOn() ? "smooth" : "auto", block: "start" });
+    });
+  });
+
   /* ---------- Phones and tablets: menu button ---------- */
   (function () {
     var btn = document.querySelector("[data-menu-btn]");

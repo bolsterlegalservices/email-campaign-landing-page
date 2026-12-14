@@ -496,7 +496,6 @@ const DEFAULT_CONTENT = {
     eyebrow: "Contact Us",
     title: "Get Started",
     contactLabel: "Get in Touch",
-    contactLink: "Contact Our Team →",
     firmSizes: ["Solo Practitioners", "Small Law Firms", "Mid-Sized Law Firms", "Large Law Firms"],
     submitLabel: "Get Started",
     consentText: "I agree to be contacted by Bolster AI about my request.",
@@ -506,11 +505,13 @@ const DEFAULT_CONTENT = {
   footer: {
     blurb: "Combining AI technology with experienced virtual paralegal support to help law firms manage everyday legal work more efficiently.",
     quickLinks: [
-      { label: "Home", href: "https://bolsterlegal.ai/" },
-      { label: "About Us", href: "https://bolsterlegal.ai/about-us/" },
-      { label: "Features", href: "https://bolsterlegal.ai/features/" },
-      { label: "Products", href: "https://bolsterlegal.ai/products/" },
-      { label: "Contact", href: "https://bolsterlegal.ai/contact/" }
+      /* Same section IDs as the header menu, but root-relative ("/#id") so they
+         also work from any other page: they open the Home page at that section. */
+      { label: "Home", href: "/#top" },
+      { label: "About Us", href: "/#about" },
+      { label: "Features", href: "/#services" },
+      { label: "Products", href: "/#products" },
+      { label: "Contact", href: "/#request-demo" }
     ]
   }
 };

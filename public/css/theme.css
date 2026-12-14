@@ -102,13 +102,9 @@ em, .display em, h1 em, h2 em {
   .site-header .header-actions .btn { min-height: 44px; padding: 0 18px; }
   .is-scrolled .site-header .header-actions .btn { min-height: 40px; padding: 0 16px; }
 }
-/* The header shows only at the top of the page: once you scroll down it slides
-   away, and it comes back when you return to the top. */
-.site-header { transition: transform .45s var(--ease-out), opacity .3s ease, visibility 0s; }
-.is-scrolled .site-header {
-  transform: translateY(-110%); opacity: 0; visibility: hidden; pointer-events: none;
-  transition: transform .45s var(--ease-out), opacity .3s ease, visibility 0s .45s;
-}
+/* The header stays fixed at the top while scrolling (position: fixed, curves.css);
+   once scrolled it is the compact frosted pill above. In-page offsets
+   (scroll-padding-top, sticky bars) are sized from --pill-top + --pill-h. */
 
 /* ---------- Phones and tablets: menu button + frosted menu panel ---------- */
 .menu-btn, .mobile-menu { display: none; }

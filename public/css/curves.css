@@ -81,7 +81,7 @@
    space back as top padding so nothing below moves.
    The logo stays on the page's content edge; the CTA nests in the pill's right end. */
 :root {
-  --pill-top: 14px;
+  --pill-top: clamp(12px, 8.5px + 0.94vw, 22px); /* gap above the header: 12px on phones to 22px on wide screens */
   --pill-h: 60px;
   --pill-pad: clamp(14px, 2vw, 24px);
   --pill-edge: max(8px, calc(var(--gutter) - var(--pill-pad)));
@@ -123,6 +123,6 @@ html { scroll-padding-top: calc(var(--pill-top) + var(--pill-h) + 20px); }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 640px) {
-  :root { --r-xl: 28px; --r-lg: 20px; --pill-top: 10px; --pill-h: 54px; }
+  :root { --r-xl: 28px; --r-lg: 20px; --pill-h: 54px; }
   .site-header .header-inner { padding-right: 7px; min-height: var(--pill-h); }
 }

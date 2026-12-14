@@ -47,6 +47,8 @@ const DEFAULT_CONTENT = {
   },
   nav: [
     { label: "Home", href: "#top" },
+    { label: "About Us", href: "#about" },
+    { label: "Features", href: "#services" },
     { label: "Products", href: "#products" }
   ],
   headerCta: "Contact Us",
@@ -509,12 +511,6 @@ const DEFAULT_CONTENT = {
       { label: "Features", href: "https://bolsterlegal.ai/features/" },
       { label: "Products", href: "https://bolsterlegal.ai/products/" },
       { label: "Contact", href: "https://bolsterlegal.ai/contact/" }
-    ],
-    explore: [
-      { label: "Platform Features", href: "https://bolsterlegal.ai/features/" },
-      { label: "AI Solutions & Products", href: "https://bolsterlegal.ai/products/" },
-      { label: "About Bolster AI", href: "https://bolsterlegal.ai/about-us/" },
-      { label: "Request a Consultation", href: "https://bolsterlegal.ai/contact/" }
     ]
   }
 };

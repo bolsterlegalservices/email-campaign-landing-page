@@ -351,7 +351,7 @@
       if (root.classList.contains("is-menu-open") && !e.target.closest("[data-menu], [data-menu-btn]")) setOpen(false);
     });
     window.matchMedia("(min-width: 1081px)").addEventListener("change", function (mq) { if (mq.matches) setOpen(false); });
-    // The header hides once the page is scrolled, so close the menu with it.
+    // Close the open menu once the page scrolls (e.g. after tapping a link).
     window.addEventListener("scroll", function () {
       if (window.scrollY > 8 && root.classList.contains("is-menu-open")) setOpen(false);
     }, { passive: true });

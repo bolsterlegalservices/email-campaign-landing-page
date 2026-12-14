@@ -208,7 +208,7 @@
     </section>
 
     <!-- ============ TRUST + NUMBERS ============ -->
-    <section class="section trust" aria-labelledby="trust-title">
+    <section class="section trust" id="about" aria-labelledby="trust-title">
       <div class="container">
         <h2 id="trust-title" class="trust-title" data-reveal><%= c.trust.title %></h2>
         <%# Ring row: each stat has its own ring that fills (and its number counts up) when scrolled into view %>
@@ -582,7 +582,7 @@
 
   <!-- ============ FOOTER ============ -->
   <footer class="site-footer">
-    <div class="container footer-grid footer-grid-4" data-stagger>
+    <div class="container footer-grid" data-stagger>
       <div class="footer-brand">
         <img src="https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png" alt="Bolster Legal.AI" width="160" height="35" loading="lazy" decoding="async">
         <p><%= c.footer.blurb %></p>
@@ -591,12 +591,6 @@
         <p class="footer-label">Quick Links</p>
         <ul>
           <% c.footer.quickLinks.forEach((l) => { %><li><a href="<%= l.href %>"><%= l.label %></a></li><% }) %>
-        </ul>
-      </div>
-      <div>
-        <p class="footer-label">Explore</p>
-        <ul>
-          <% c.footer.explore.forEach((l) => { %><li><a href="<%= l.href %>"><%= l.label %></a></li><% }) %>
         </ul>
       </div>
       <div>
